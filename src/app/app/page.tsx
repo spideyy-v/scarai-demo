@@ -225,7 +225,7 @@ export default function AppWorkspacePage() {
             <p className="mb-2 px-2 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
               Past investigations
             </p>
-            <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
+            <div className="flex-1 space-y-1.5 overflow-y-auto pr-1 mb-16 [scrollbar-width:thin] [scrollbar-color:var(--track)_transparent]">
               {state.investigations.map((inv) => (
                 <button
                   key={inv.id}
