@@ -26,7 +26,7 @@ const THEMES: { id: ScarTheme; label: string }[] = [
 export function SiteNav() {
   const pathname = usePathname();
   const { prefs, setTheme } = usePrefs();
-  const { state, totalCredits } = useSession();
+  const { state, totalCredits, signOut } = useSession();
   const [open, setOpen] = useState(false);
 
   return (
@@ -84,6 +84,8 @@ export function SiteNav() {
           </div>
 
           {state.signedIn ? (
+            <>
+            <button type="button" onClick={signOut} className="min-h-[40px] rounded-full px-3 text-sm font-medium text-[var(--muted)] hover:text-[var(--fg)]">Sign out</button>
             <Link
               href="/app"
               className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[var(--btn)] px-4 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]"
@@ -93,6 +95,7 @@ export function SiteNav() {
                 {totalCredits}
               </span>
             </Link>
+            </>
           ) : (
             <>
               <Link
@@ -154,6 +157,9 @@ export function SiteNav() {
             ))}
           </div>
           <div className="mt-3 flex gap-2">
+            {state.signedIn ? (
+            <button type="button" onClick={() => { signOut(); setOpen(false); }} className="min-h-[44px] flex-1 rounded-full border border-[var(--border-hairline)] text-sm font-semibold">Sign out</button>
+            ) : (
             <Link
               href="/login"
               onClick={() => setOpen(false)}
@@ -161,6 +167,7 @@ export function SiteNav() {
             >
               Sign in
             </Link>
+            )}
             <Link
               href="/app"
               onClick={() => setOpen(false)}

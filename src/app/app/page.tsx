@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -22,6 +24,7 @@ import { ReportView } from "@/components/workspace/ReportView";
 import { type Investigation, type ResearchDepth } from "@/lib/mock-data";
 import { usePrefs, type ScarTheme } from "@/lib/prefs";
 import { useSession } from "@/lib/session";
+import { AboutExtras, AccountExtras, MemoryExtras, NotesExtras, OverviewExtras, SettingsExtras } from "@/components/workspace/Extras";
 
 type ViewId =
   | "new"
@@ -57,7 +60,12 @@ export default function AppWorkspacePage() {
     addInvestigation,
     removeNote,
     signOut,
+    ready,
   } = useSession();
+  const router = useRouter();
+  useEffect(() => {
+    if (ready && !state.signedIn) router.replace("/login");
+  }, [ready, state.signedIn, router]);
 
   const [view, setView] = useState<ViewId>("new");
   const [activeReportId, setActiveReportId] = useState<string>(
@@ -155,6 +163,10 @@ export default function AppWorkspacePage() {
     state.investigations.find((i) => i.id === activeReportId) ??
     state.investigations[0];
 
+  if (!ready || !state.signedIn) {
+    return <p role="status" className="p-10 text-center text-sm text-[var(--muted)]">Checking your session…</p>;
+  }
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="no-print hidden h-dvh flex-col border-r border-[var(--border-hairline)] bg-[var(--card)]/90 backdrop-blur lg:sticky lg:top-0 lg:flex">
@@ -197,7 +209,7 @@ export default function AppWorkspacePage() {
             })}
             <Link
               href="/pricing"
-              className="flex min-h-[40px] w-full items-center justify-between rounded-2xl px-3 text-sm font-medium text-[var(--muted)] hover:bg-[var(--card-2)] hover:text-[var(--fg)]"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-2xl px-3.5 text-sm font-semibold text-[var(--muted)] hover:bg-[var(--card-2)] hover:text-[var(--fg)]"
             >
               <span className="inline-flex items-center gap-2.5">
                 <CreditCard className="h-4 w-4" />
@@ -353,6 +365,7 @@ export default function AppWorkspacePage() {
           {view === "report" && activeReport && <ReportView inv={activeReport} />}
 
           {view === "workspace" && (
+            <>
             <Overview
               query={query}
               credits={totalCredits}
@@ -361,10 +374,13 @@ export default function AppWorkspacePage() {
               onNew={() => setView("new")}
               onOpen={(id) => { setActiveReportId(id); setView("report"); }}
             />
+            <OverviewExtras />
+            </>
           )}
 
           {view === "memory" && (
-            <div className="max-w-3xl rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
+            <>
+            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
               <h1 className="font-display text-3xl font-extrabold tracking-[-0.04em]">
                 Memory
               </h1>
@@ -372,10 +388,13 @@ export default function AppWorkspacePage() {
                 SCAR retains cross-session topics so follow-up investigations reuse verified context ({state.investigations.length} indexed investigations, {state.notes.length} pinned claims).
               </p>
             </div>
+            <div className="mt-5"><MemoryExtras /></div>
+            </>
           )}
 
           {view === "notes" && (
-            <div className="max-w-3xl space-y-4">
+            <>
+            <div className="space-y-4">
               <h1 className="font-display text-3xl font-extrabold tracking-[-0.04em]">
                 Saved Notes
               </h1>
@@ -407,10 +426,13 @@ export default function AppWorkspacePage() {
                 ))
               )}
             </div>
+            <div className="mt-5"><NotesExtras /></div>
+            </>
           )}
 
           {view === "settings" && (
-            <div className="max-w-2xl rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
+            <>
+            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
               <h1 className="font-display text-3xl font-extrabold tracking-[-0.04em]">
                 Settings
               </h1>
@@ -438,10 +460,13 @@ export default function AppWorkspacePage() {
                 </div>
               </div>
             </div>
+            <div className="mt-5"><SettingsExtras /></div>
+            </>
           )}
 
           {view === "account" && (
-            <div className="max-w-2xl rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
+            <>
+            <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
               <h1 className="font-display text-3xl font-extrabold tracking-[-0.04em]">
                 Account
               </h1>
@@ -484,10 +509,13 @@ export default function AppWorkspacePage() {
                 </button>
               </div>
             </div>
+            <div className="mt-5"><AccountExtras /></div>
+            </>
           )}
 
           {view === "about" && (
-            <div className="max-w-2xl space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
+            <>
+            <div className="space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
               <h1 className="font-display text-3xl font-extrabold tracking-[-0.04em]">
                 About SCAR · Version 2.7
               </h1>
@@ -498,6 +526,8 @@ export default function AppWorkspacePage() {
                 light-paper PDF.
               </p>
             </div>
+            <div className="mt-5"><AboutExtras /></div>
+            </>
           )}
         </main>
       </div>

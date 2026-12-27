@@ -30,17 +30,18 @@ interface SessionState {
 }
 
 const DEFAULT_SESSION: SessionState = {
-  signedIn: true,
+  signedIn: false,
   email: DEMO_USER.email,
   credits: { basic: 3, standard: 1, deep: 1 },
   investigations: INITIAL_INVESTIGATIONS,
   notes: [],
 };
 
-const STORAGE_KEY = "scar-session-v1";
+const STORAGE_KEY = "scar-session-v2";
 
 interface SessionContextValue {
   state: SessionState;
+  ready: boolean;
   totalCredits: number;
   signIn: (email?: string) => void;
   signOut: () => void;
@@ -170,6 +171,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     <SessionContext.Provider
       value={{
         state,
+        ready: hydrated,
         totalCredits,
         signIn,
         signOut,

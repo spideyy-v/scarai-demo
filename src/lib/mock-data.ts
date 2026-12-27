@@ -246,6 +246,29 @@ export const INITIAL_INVESTIGATIONS: Investigation[] = [
   },
 ];
 
+([
+  ["How can students spot fake scholarship links?", "standard", 34, "Yesterday"],
+  ["Compare budgeting methods for hostel students", "basic", 19, "22 Dec"],
+  ["What makes a phone dialer easy to use one-handed?", "deep", 46, "19 Dec"],
+  ["How do UPI collect-request scams work?", "basic", 23, "15 Dec"],
+] as const).forEach(([prompt, depth, sourceCount, createdAt], i) => {
+  INITIAL_INVESTIGATIONS.push({
+    ...INITIAL_INVESTIGATIONS[INITIAL_INVESTIGATIONS.length - 1 - i],
+    id: `sample-${i}`,
+    prompt,
+    depth,
+    sourceCount,
+    createdAt,
+    duration: "sample",
+    summary: `Sample report for “${prompt}”. The content is made up for demonstration.`,
+    keyClaims: ["This is a made-up claim for layout preview."],
+    citations: [{ id: `sc-${i}`, label: "01", sourceTitle: "Sample source", url: "https://example.com", excerpt: "Placeholder excerpt.", verified: true }],
+    openQuestions: ["What should a real investigation check next?"],
+    nodes: [{ id: "a", label: "Question", x: 300, y: 150, group: "core", summary: prompt, evidenceCount: 1 }],
+    edges: [],
+  });
+});
+
 export const LANDING_SAMPLE_REPORT = {
   question: "Why do leaves change color in autumn?",
   unverifiedAnswer:

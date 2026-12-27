@@ -1,28 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { PageShell } from "@/components/site/PageShell";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Play } from "lucide-react";
 import { ScarLogo } from "@/components/ui/Logo";
 import { DEMO_USER } from "@/lib/mock-data";
 import { useSession } from "@/lib/session";
-import { openOverlay, usePrefs, type ScarTheme } from "@/lib/prefs";
+import { openOverlay } from "@/lib/prefs";
 
-const THEMES: ScarTheme[] = ["frost", "carbon", "dusk"];
 const DEMO_PASSWORD = "scar-demo-2026";
 const INPUT =
-  "min-h-[52px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--card-2)] px-4 text-base text-[var(--fg)] placeholder:text-[var(--muted)]";
+  "min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--card-2)] px-4 text-sm text-[var(--fg)] placeholder:text-[var(--muted)]";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { signIn } = useSession();
+  const { signIn, state, ready } = useSession();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
-  const { prefs, setTheme } = usePrefs();
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "signup") setMode("signup");
+  }, []);
+
+  useEffect(() => {
+    if (ready && state.signedIn) router.replace("/app");
+  }, [ready, state.signedIn, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,28 +59,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6">
-      <div role="group" aria-label="Theme" className="flex gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--card)] p-1">
-        {THEMES.map((t) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={prefs.theme === t}
-            onClick={() => setTheme(t)}
-            className={`min-h-[36px] rounded-full px-4 text-xs font-semibold capitalize ${
-              prefs.theme === t ? "bg-[var(--btn)] text-[var(--accent-fg)]" : "text-[var(--muted)]"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
+    <PageShell>
+    <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="grid w-full items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
-        <div className="rounded-[2rem] border border-[var(--border-hairline)] bg-[var(--card)] p-6 shadow-2xl shadow-black/10 sm:p-11">
-          <ScarLogo size={40} />
+        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 shadow-2xl shadow-black/10 sm:p-8">
+          <ScarLogo size={28} />
 
-          <div role="group" aria-label="Account" className="mt-10 grid grid-cols-2 gap-1 rounded-full bg-[var(--card-2)] p-1">
+          <div role="group" aria-label="Account" className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-[var(--card-2)] p-1">
             {(["signin", "signup"] as const).map((m) => (
               <button
                 key={m}
@@ -83,7 +75,7 @@ export default function LoginPage() {
                   setMode(m);
                   setError("");
                 }}
-                className={`min-h-[52px] rounded-full text-base font-semibold ${
+                className={`min-h-[44px] rounded-full text-sm font-semibold ${
                   mode === m ? "bg-[var(--btn)] text-[var(--accent-fg)]" : "text-[var(--muted)]"
                 }`}
               >
@@ -92,20 +84,20 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <h1 className="mt-9 font-display text-4xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">
+          <h1 className="mt-6 font-display text-3xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">
             {mode === "signin" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="mt-1 text-base text-[var(--muted)]">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             {mode === "signin" ? "Sign in to your research workspace." : "Start your research workspace."}
           </p>
 
-          <form onSubmit={handleSubmit} noValidate className="mt-9 space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
             <div>
-              <label htmlFor="login-email" className="mb-2 block text-base font-semibold text-[var(--fg)]">Email</label>
+              <label htmlFor="login-email" className="mb-2 block text-sm font-semibold text-[var(--fg)]">Email</label>
               <input id="login-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@example.com" className={INPUT} />
             </div>
             <div>
-              <label htmlFor="login-password" className="mb-2 block text-base font-semibold text-[var(--fg)]">Password</label>
+              <label htmlFor="login-password" className="mb-2 block text-sm font-semibold text-[var(--fg)]">Password</label>
               <div className="relative">
                 <input id="login-password" type={showPw ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className={`${INPUT} pr-14`} />
                 <button type="button" onClick={() => setShowPw((s) => !s)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted)]">
@@ -118,7 +110,7 @@ export default function LoginPage() {
                 {error}
               </div>
             )}
-            <button type="submit" className="min-h-[62px] w-full rounded-full bg-[var(--btn)] text-lg font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]">
+            <button type="submit" className="min-h-[48px] w-full rounded-full bg-[var(--btn)] text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]">
               {mode === "signin" ? "Sign in" : "Create account"}
             </button>
           </form>
@@ -130,12 +122,12 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <aside className="rounded-[2rem] border border-dashed border-[var(--accent)] bg-[var(--accent-soft)] p-6 sm:p-10">
+        <aside className="rounded-3xl border border-dashed border-[var(--accent)] bg-[var(--accent-soft)] p-6 sm:p-8">
           <p className="inline-flex items-center gap-2 rounded-full bg-[var(--btn)] px-4 py-1.5 text-sm font-bold text-[var(--accent-fg)]">
             <KeyRound className="h-4 w-4" /> Demo login
           </p>
-          <h2 className="mt-6 font-display text-3xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">Just looking around?</h2>
-          <p className="mt-2 text-base text-[var(--accent-text)]">
+          <h2 className="mt-6 font-display text-2xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">Just looking around?</h2>
+          <p className="mt-2 text-sm text-[var(--accent-text)]">
             Use the demo account. It’s fictional sample data and nothing leaves your browser.
           </p>
           <dl className="mt-6 space-y-2 rounded-2xl bg-[var(--card)] p-5 font-mono text-sm">
@@ -147,10 +139,10 @@ export default function LoginPage() {
             ))}
           </dl>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={handleDemo} className="inline-flex min-h-[62px] items-center justify-center gap-2 rounded-full bg-[var(--btn)] font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]">
+            <button type="button" onClick={handleDemo} className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[var(--btn)] font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]">
               <Play className="h-4 w-4" /> Log in as demo
             </button>
-            <button type="button" onClick={fillDemo} className="min-h-[62px] rounded-full border border-[var(--accent)] font-semibold text-[var(--accent-text)]">
+            <button type="button" onClick={fillDemo} className="min-h-[48px] rounded-full border border-[var(--accent)] font-semibold text-[var(--accent-text)]">
               Fill the form
             </button>
           </div>
@@ -160,5 +152,6 @@ export default function LoginPage() {
         </aside>
       </div>
     </div>
+    </PageShell>
   );
 }
