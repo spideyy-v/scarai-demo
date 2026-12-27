@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" role="img" aria-label="SCAR AI — Dusk Theme Logo (EquiQueue Dark Ink-Lime)">
+  <path
+    d="M366 286C346 344 292 384 228 384C146 384 80 318 80 236C80 154 146 88 228 88C274 88 314 108 342 140"
+    stroke="#F7F6F2"
+    stroke-width="22"
+    stroke-linecap="round"
+  />
+  <path d="M336 344L432 440" stroke="#F7F6F2" stroke-width="30" stroke-linecap="round" />
+  <path d="M124 282C176 214 234 156 308 104C256 172 198 230 124 282Z" fill="#F7F6F2" />
+  <path d="M148 326C214 242 280 176 368 114C302 198 236 264 148 326Z" fill="#D4F25A" />
+  <path d="M210 342C264 274 322 216 394 170C340 238 282 296 210 342Z" fill="#6EE7B7" />
+  <circle cx="336" cy="344" r="17" fill="#D4F25A" stroke="#111315" stroke-width="6" />
+  <circle cx="384" cy="108" r="12" fill="#D4F25A" />
+</svg>
