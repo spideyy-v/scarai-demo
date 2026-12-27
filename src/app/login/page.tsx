@@ -3,10 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Play } from "lucide-react";
 import { ScarLogo } from "@/components/ui/Logo";
 import { DEMO_USER } from "@/lib/mock-data";
 import { useSession } from "@/lib/session";
+import { openOverlay, usePrefs, type ScarTheme } from "@/lib/prefs";
+
+const THEMES: ScarTheme[] = ["frost", "carbon", "dusk"];
+const DEMO_PASSWORD = "scar-demo-2026";
+const INPUT =
+  "min-h-[52px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--card-2)] px-4 text-base text-[var(--fg)] placeholder:text-[var(--muted)]";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,6 +22,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
+  const { prefs, setTheme } = usePrefs();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,188 +44,119 @@ export default function LoginPage() {
     router.push("/app");
   };
 
+  const fillDemo = () => {
+    setMode("signin");
+    setEmail(DEMO_USER.email);
+    setPassword(DEMO_PASSWORD);
+    setError("");
+  };
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10 sm:px-6">
-      <div className="mb-8 flex items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--card)] px-4 text-sm font-medium text-[var(--fg)] hover:bg-[var(--card-2)]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to home
-        </Link>
-        <ScarLogo size={26} />
+    <div className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-6 px-4 py-10 sm:px-6">
+      <div role="group" aria-label="Theme" className="flex gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--card)] p-1">
+        {THEMES.map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={prefs.theme === t}
+            onClick={() => setTheme(t)}
+            className={`min-h-[36px] rounded-full px-4 text-xs font-semibold capitalize ${
+              prefs.theme === t ? "bg-[var(--btn)] text-[var(--accent-fg)]" : "text-[var(--muted)]"
+            }`}
+          >
+            {t}
+          </button>
+        ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 shadow-xl shadow-black/10 sm:p-8">
-          <div className="flex items-center gap-2 text-[var(--accent-text)]">
-            <ShieldCheck className="h-5 w-5" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider">
-              SCAR Workspace Auth
-            </span>
+      <div className="grid w-full items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+        <div className="rounded-[2rem] border border-[var(--border-hairline)] bg-[var(--card)] p-6 shadow-2xl shadow-black/10 sm:p-11">
+          <ScarLogo size={40} />
+
+          <div role="group" aria-label="Account" className="mt-10 grid grid-cols-2 gap-1 rounded-full bg-[var(--card-2)] p-1">
+            {(["signin", "signup"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  setError("");
+                }}
+                className={`min-h-[52px] rounded-full text-base font-semibold ${
+                  mode === m ? "bg-[var(--btn)] text-[var(--accent-fg)]" : "text-[var(--muted)]"
+                }`}
+              >
+                {m === "signin" ? "Sign in" : "Create account"}
+              </button>
+            ))}
           </div>
-          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">
-            {mode === "signin" ? "Sign in to SCAR" : "Create your account"}
+
+          <h1 className="mt-9 font-display text-4xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">
+            {mode === "signin" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Access your research sessions, knowledge graphs, and saved notes.
+          <p className="mt-1 text-base text-[var(--muted)]">
+            {mode === "signin" ? "Sign in to your research workspace." : "Start your research workspace."}
           </p>
 
-          <div
-            role="tablist"
-            className="mt-6 grid grid-cols-2 gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--card-2)] p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "signin"}
-              onClick={() => {
-                setMode("signin");
-                setError("");
-              }}
-              className={`min-h-[40px] rounded-full text-sm font-semibold ${
-                mode === "signin"
-                  ? "bg-[var(--btn)] text-[var(--accent-fg)]"
-                  : "text-[var(--muted)]"
-              }`}
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "signup"}
-              onClick={() => {
-                setMode("signup");
-                setError("");
-              }}
-              className={`min-h-[40px] rounded-full text-sm font-semibold ${
-                mode === "signup"
-                  ? "bg-[var(--btn)] text-[var(--accent-fg)]"
-                  : "text-[var(--muted)]"
-              }`}
-            >
-              Create account
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="mt-9 space-y-5">
             <div>
-              <label
-                htmlFor="login-email"
-                className="mb-1.5 block text-xs font-semibold text-[var(--fg)]"
-              >
-                Email
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@domain.com"
-                className="min-h-[46px] w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-2)] px-4 text-sm text-[var(--fg)] placeholder:text-[var(--muted)]"
-              />
+              <label htmlFor="login-email" className="mb-2 block text-base font-semibold text-[var(--fg)]">Email</label>
+              <input id="login-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@example.com" className={INPUT} />
             </div>
-
             <div>
-              <label
-                htmlFor="login-password"
-                className="mb-1.5 block text-xs font-semibold text-[var(--fg)]"
-              >
-                Password
-              </label>
+              <label htmlFor="login-password" className="mb-2 block text-base font-semibold text-[var(--fg)]">Password</label>
               <div className="relative">
-                <input
-                  id="login-password"
-                  type={showPw ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  className="min-h-[46px] w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-2)] pl-4 pr-12 text-sm text-[var(--fg)] placeholder:text-[var(--muted)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw((s) => !s)}
-                  aria-label={showPw ? "Hide password" : "Show password"}
-                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--card)]"
-                >
-                  {showPw ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
+                <input id="login-password" type={showPw ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className={`${INPUT} pr-14`} />
+                <button type="button" onClick={() => setShowPw((s) => !s)} aria-label={showPw ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted)]">
+                  {showPw ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
             </div>
-
             {error && (
-              <div
-                role="alert"
-                className="animate-shake rounded-2xl border border-[var(--semantic-danger)]/40 bg-[var(--semantic-danger-soft)] px-4 py-2.5 text-xs font-medium text-[var(--status-danger-fg)]"
-              >
+              <div role="alert" className="animate-shake rounded-xl bg-[var(--semantic-danger-soft)] px-4 py-3 text-sm font-medium text-[var(--semantic-danger-fg)]">
                 {error}
               </div>
             )}
-
-            <button
-              type="submit"
-              className="min-h-[48px] w-full rounded-full bg-[var(--btn)] text-sm font-semibold text-[var(--accent-fg)] shadow-lg shadow-black/15 hover:bg-[var(--btn-hover)]"
-            >
-              {mode === "signin" ? "Sign In" : "Create Account"}
+            <button type="submit" className="min-h-[62px] w-full rounded-full bg-[var(--btn)] text-lg font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]">
+              {mode === "signin" ? "Sign in" : "Create account"}
             </button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-[var(--muted)]">
+            By continuing you agree to the{" "}
+            <button type="button" onClick={() => openOverlay("terms")} className="underline">Terms</button> and{" "}
+            <button type="button" onClick={() => openOverlay("privacy")} className="underline">Privacy Policy</button>.
+          </p>
         </div>
 
-        <aside className="flex flex-col justify-between rounded-3xl border border-dashed border-[var(--border-hairline)] bg-[var(--card-2)]/60 p-6 sm:p-8">
-          <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
-              Instant Demo Access
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] text-[var(--fg)]">
-              Try the full workspace without signing up.
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              Pre-loaded with two completed investigations, credit balances, and
-              interactive knowledge graphs.
-            </p>
-
-            <dl className="mt-6 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 text-xs">
-              <div className="flex justify-between gap-2">
-                <dt className="text-[var(--muted)]">Demo email</dt>
-                <dd className="font-mono font-semibold text-[var(--fg)]">
-                  {DEMO_USER.email}
-                </dd>
+        <aside className="rounded-[2rem] border border-dashed border-[var(--accent)] bg-[var(--accent-soft)] p-6 sm:p-10">
+          <p className="inline-flex items-center gap-2 rounded-full bg-[var(--btn)] px-4 py-1.5 text-sm font-bold text-[var(--accent-fg)]">
+            <KeyRound className="h-4 w-4" /> Demo login
+          </p>
+          <h2 className="mt-6 font-display text-3xl font-extrabold tracking-[-0.04em] text-[var(--fg)]">Just looking around?</h2>
+          <p className="mt-2 text-base text-[var(--accent-text)]">
+            Use the demo account. It’s fictional sample data and nothing leaves your browser.
+          </p>
+          <dl className="mt-6 space-y-2 rounded-2xl bg-[var(--card)] p-5 font-mono text-sm">
+            {[["Email", DEMO_USER.email], ["Password", DEMO_PASSWORD]].map(([k, v]) => (
+              <div key={k} className="flex flex-wrap justify-between gap-2">
+                <dt className="text-[var(--muted)]">{k}</dt>
+                <dd className="break-all text-[var(--fg)]">{v}</dd>
               </div>
-              <div className="flex justify-between gap-2">
-                <dt className="text-[var(--muted)]">Starter balance</dt>
-                <dd className="font-mono font-semibold text-[var(--accent-text)]">
-                  3 Basic · 1 Standard · 1 Deep
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="mt-6 space-y-2">
-            <button
-              type="button"
-              onClick={handleDemo}
-              className="min-h-[48px] w-full rounded-full bg-[var(--btn)] text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]"
-            >
-              Enter Demo Workspace
+            ))}
+          </dl>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={handleDemo} className="inline-flex min-h-[62px] items-center justify-center gap-2 rounded-full bg-[var(--btn)] font-semibold text-[var(--accent-fg)] hover:bg-[var(--btn-hover)]">
+              <Play className="h-4 w-4" /> Log in as demo
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail(DEMO_USER.email);
-                setPassword("scar-demo-2026");
-                setError("");
-              }}
-              className="min-h-[42px] w-full rounded-full border border-[var(--border-hairline)] bg-[var(--card)] text-xs font-semibold text-[var(--fg)] hover:bg-[var(--card-2)]"
-            >
-              Fill demo credentials
+            <button type="button" onClick={fillDemo} className="min-h-[62px] rounded-full border border-[var(--accent)] font-semibold text-[var(--accent-text)]">
+              Fill the form
             </button>
           </div>
+          <Link href="/" className="mt-8 inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)] underline">
+            <ArrowLeft className="h-4 w-4" /> Back to home
+          </Link>
         </aside>
       </div>
     </div>
